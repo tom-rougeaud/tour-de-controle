@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Tour de contrôle (v3, mode « Jarvis »)
+  Tour de contrôle (v4, mode « Jarvis »)
   Auteur : Tom Rougeaud
   Réalisé avec l’aide de l’IA : Claude Sonnet 5.6
   Licence : CC BY-NC 4.0
@@ -9,7 +9,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://*.supabase.co; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Contrôle">
@@ -67,7 +67,8 @@ h1{font-size:15px;letter-spacing:6px;color:#8fb3bd;margin:4px 0;font-weight:norm
 .stat b{display:block;font-size:26px;color:#d6be8c;word-wrap:break-word}
 h2.titre{font-size:13px;letter-spacing:4px;color:#8fb3bd;font-weight:normal;margin:10px 0 2px}
 a.bt{display:inline-block;text-decoration:none;line-height:30px}
-#saisie{width:100%;max-width:420px;min-height:46px;border-radius:10px;border:1px solid #5b6577;background:#111a2b;color:#fff;font-size:16px;padding:8px}
+#synthese small{display:block;margin-top:4px;color:#aab8c8}
+#saisie,.champ{width:100%;max-width:420px;min-height:46px;border-radius:10px;border:1px solid #5b6577;background:#111a2b;color:#fff;font-size:16px;padding:8px}
 /* ===== Boutons et fenêtres ===== */
 .bt{min-height:46px;padding:8px 14px;margin:3px;border:0;border-radius:12px;background:#38445a;color:#fff;font:16px -apple-system,Arial,sans-serif}
 .bt.fort{background:#3f6a78}
@@ -91,6 +92,7 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
 <div id="compte"></div>
 <button class="bt fort" id="btVoix">Activer la voix</button>
 <button class="bt" id="btVerif">Vérifier maintenant</button>
+<button class="bt" id="btRelier">Relier Claude</button>
 <button class="bt" id="btDemo">Démo des états Claude</button>
 <div id="stats"></div>
 <h2 class="titre">RACCOURCIS</h2>
@@ -111,11 +113,18 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
 <p>Rien n’est envoyé à un tiers.</p>
 <button class="bt" data-fermer>Plus tard</button><button class="bt" id="btJamais">Ne plus proposer</button>
 </div></div>
+<div class="voile" id="fRelier" role="dialog" aria-modal="true" aria-labelledby="tRe"><div>
+<button class="bt croix" data-fermer aria-label="Fermer">✕</button>
+<h2 id="tRe">Relier Claude</h2>
+<p><label for="projet">Identifiant du projet (20 lettres)</label><br><input class="champ" id="projet" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="20"></p>
+<p><label for="code">Code de lecture (2 × 5 caractères)</label><br><input class="champ" id="code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="11"></p>
+<button class="bt fort" id="btEnregistrer">Enregistrer</button>
+</div></div>
 <div class="voile" id="fApropos" role="dialog" aria-modal="true" aria-labelledby="tAp"><div>
 <button class="bt croix" data-fermer aria-label="Fermer">✕</button>
-<h2 id="tAp">À propos (version 3)</h2>
+<h2 id="tAp">À propos (version 4)</h2>
 <p>La page vérifie toutes les 5 minutes que chaque site répond. Elle ne vérifie pas que ses boutons fonctionnent.</p>
-<p>Couleurs prévues pour Claude : bleu (réfléchit), orange (autorisation), vert (réponse). Le lien avec Claude n’est pas encore fait.</p>
+<p>Couleurs prévues pour Claude : bleu (réfléchit), orange (autorisation), vert (réponse). Seules les conversations Claude Code du PC relié sont suivies.</p>
 <p><a href="test.html" style="color:#9cc3cc">Page de test de l’iPad</a></p>
 <p>Licence CC BY-NC 4.0. Auteur : Tom Rougeaud. Aide IA : Claude Sonnet 5.6.</p>
 </div></div>
@@ -124,6 +133,7 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
 <h2 id="tCo">Confidentialité</h2>
 <p>La page garde sur cet appareil : la liste des sites, les tâches saisies et votre choix sur l’installation.</p>
 <p>Elle contacte GitHub (hébergeur) pour lire la liste publique des projets et tester les sites. GitHub reçoit l’adresse réseau de l’appareil.</p>
+<p>Si Claude est relié : l’identifiant du projet et le code restent sur cet iPad. La page lit le nom, l’état et un extrait de 140 caractères de vos conversations, effacés après 24 heures.</p>
 <p>Ni publicité, ni compteur, ni traceur.</p>
 <button class="bt" id="btEffacer">Effacer mes données</button>
 </div></div>
@@ -134,7 +144,8 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   var PREFIXE = "tourControle-v2-", DELAI = 5 * 60 * 1000;
   var contenu = JSON.parse(document.getElementById("contenu").textContent);
   var secours = {}, etats = {}, dejaOk = {}, taches = [], stats = {}, demo = 0;
-  var voix = false, contexteSon = null, enCours = false;
+  var lectureEnCours = false, dernierEtat = "", panne = false,
+      voix = false, contexteSon = null, enCours = false;
 
   // Raccourci pour trouver un élément
   function el(id) { return document.getElementById(id); }
@@ -143,13 +154,14 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   // Garde une valeur sur l’appareil (ou en mémoire si le stockage est bloqué)
   function ecrire(c, v) { secours[c] = v; try { localStorage.setItem(PREFIXE + c, JSON.stringify(v)); } catch (e) { /* repli en mémoire */ } }
   // Demande une adresse ; transmet le code (0 = injoignable) et le texte
-  function joindre(url, methode, suite) {
+  function joindre(url, methode, suite, entetes) {
     var x = new XMLHttpRequest(), fini = false;
     function fin(code, texte) { if (!fini) { fini = true; suite(code, texte); } }
     try {
       x.open(methode, url, true); x.timeout = 15000;
       x.onreadystatechange = function () { if (x.readyState === 4) { fin(x.status, x.responseText); } };
       x.ontimeout = x.onerror = function () { fin(0, ""); };
+      Object.keys(entetes || {}).forEach(function (k) { x.setRequestHeader(k, entetes[k]); });
       x.send();
     } catch (e) { fin(0, ""); }
   }
@@ -212,7 +224,8 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
     else if (absents) { phrase = ok + " applis en ligne. " + absents + " sans page d’accueil."; }
     else { phrase = "Tous les systèmes sont opérationnels."; }
     el("message").textContent = phrase;
-    if (!demo) { el("tour").className = pannes.length ? "alerte" : ""; }
+    panne = pannes.length > 0;
+    if (!demo && !/reflexion|autorisation|reponse/.test(el("tour").className)) { el("tour").className = panne ? "alerte" : ""; }
     el("stats").textContent = "";
     caseStat(total, "sites publiés"); caseStat(ok, "en ligne"); caseStat(pannes.length, "en panne");
     caseStat(stats.depots || "–", "dépôts publics"); caseStat("semaine" in stats ? stats.semaine : "–", "modifiés en 7 jours"); caseStat(stats.dernier || "–", "dernier modifié");
@@ -252,6 +265,43 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
     el("synthese").style.display = demo ? "block" : "none";
     el("synthese").textContent = cas[demo][1];
   }
+  // Interroge le gardien et affiche la conversation la plus urgente
+  function suivreClaude() {
+    var lien = lire("lien");
+    if (!lien || demo || lectureEnCours) { return; }
+    lectureEnCours = true;
+    joindre("https://" + lien.projet + ".supabase.co/functions/v1/tdc", "GET", function (code, texte) {
+      var r = null;
+      lectureEnCours = false;
+      if (demo || !lire("lien")) { return; }
+      try { if (code === 200) { r = JSON.parse(texte); } } catch (e) { r = null; }
+      if (!r) { montrerClaude("", code === 401 ? "Code refusé : touchez « Relier Claude »." : code === 503 ? "Codes pas encore enregistrés dans Supabase." : "Claude : liaison indisponible.", ""); return; }
+      var maintenant = Date.parse(r.maintenant), choisie = null;
+      // Ne garde que ce qui est récent : 30 min en cours, 10 min pour une réponse
+      var actives = r.conversations.filter(function (c) { return maintenant - Date.parse(c.maj) < (c.etat === "reponse" ? 10 : 30) * 60000; });
+      actives.forEach(function (c) { if (!choisie && c.etat === "autorisation") { choisie = c; } });
+      choisie = choisie || actives[0];
+      if (!choisie) { dernierEtat = ""; montrerClaude("", "Claude relié : au repos.", ""); return; }
+      var phrase = choisie.etat === "reflexion" ? "⟳ Claude réfléchit." : choisie.etat === "autorisation" ? "⚠ Claude a besoin de vous." : "✓ Réponse prête.";
+      montrerClaude(choisie.etat, phrase + " « " + choisie.titre + " »", choisie.synthese);
+      var cle = choisie.etat + choisie.titre + choisie.synthese;
+      if (cle !== dernierEtat && choisie.etat !== "reflexion") { if (choisie.etat === "autorisation") { bips(); } parler(phrase.slice(2)); }
+      dernierEtat = cle;
+    }, { "x-tdc-code": lien.code });
+  }
+  // Affiche l’état de Claude (textes insérés sans HTML)
+  function montrerClaude(etat, ligne, detail) {
+    var boite = el("synthese"), petit = document.createElement("small");
+    el("tour").className = etat || (panne ? "alerte" : "");
+    boite.style.display = "block"; boite.textContent = ligne;
+    if (detail) { petit.textContent = detail; boite.appendChild(petit); }
+  }
+  // Enregistre l’identifiant et le code sur l’iPad
+  function relier() {
+    var projet = el("projet").value.trim().toLowerCase(), code = el("code").value.replace(/[\s-]/g, "").toUpperCase();
+    if (!/^[a-z]{20}$/.test(projet) || !/^[A-HJKMNP-Z2-9]{10}$/.test(code)) { window.alert("Vérifiez : 20 lettres, puis 10 caractères (sans O, 0, I, 1, L)."); return; }
+    ecrire("lien", { projet: projet, code: code }); el("code").value = ""; demo = 0; fermer(); suivreClaude();
+  }
   // Affiche les choses à faire ; toucher une tâche la retire
   function afficherTaches() {
     el("taches").textContent = "";
@@ -275,6 +325,9 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   taches = lire("taches") || []; dejaOk = lire("dejaOk") || {}; stats = lire("stats") || {};
   afficherTaches();
   el("btDemo").onclick = demonstration;
+  el("btRelier").onclick = function () { el("projet").value = (lire("lien") || {}).projet || ""; ouvrir("fRelier"); };
+  el("btEnregistrer").onclick = relier;
+  suivreClaude(); setInterval(suivreClaude, 5000);
   el("saisie").onkeydown = function (e) {
     var t = el("saisie").value.trim();
     if (e.keyCode === 13 && t) { taches.push(t); el("saisie").value = ""; ecrire("taches", taches); afficherTaches(); }
@@ -289,8 +342,8 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   el("btJamais").onclick = function () { ecrire("jamais", true); fermer(); };
   el("btEffacer").onclick = function () {
     if (!window.confirm("Effacer les données de cette page ?")) { return; }
-    try { ["liste", "stats", "taches", "dejaOk", "jamais"].forEach(function (c) { localStorage.removeItem(PREFIXE + c); }); } catch (e) { /* stockage bloqué */ }
-    secours = {}; taches = []; stats = {}; dejaOk = {}; etats = {}; afficherTaches(); fermer(); verifier();
+    try { ["liste", "stats", "taches", "dejaOk", "jamais", "lien"].forEach(function (c) { localStorage.removeItem(PREFIXE + c); }); } catch (e) { /* stockage bloqué */ }
+    secours = {}; taches = []; stats = {}; dejaOk = {}; etats = {}; afficherTaches(); el("synthese").style.display = "none"; el("tour").className = ""; dernierEtat = ""; fermer(); verifier();
   };
   [].forEach.call(document.querySelectorAll("[data-fermer]"), function (b) { b.onclick = fermer; });
   document.addEventListener("keydown", function (e) { if (e.keyCode === 27) { fermer(); } });
