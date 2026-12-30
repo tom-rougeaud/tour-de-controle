@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!--
+  Tour de contrôle : page de test (v1)
+  Auteur : Tom Rougeaud
+  Réalisé avec l’aide de l’IA : Claude Sonnet 5.6
+  Licence : CC BY-NC 4.0
+  Compatible iOS 9 : JavaScript ancien (ES5), sans bibliothèque.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contrôle">
+<meta name="theme-color" content="#111a2b">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="icon" href="images/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Tour de contrôle : test iPad</title>
+<style>
+/* ===== Mise en page (sans variables CSS ni grille, absentes d’iOS 9) ===== */
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+body{margin:0;background:#111a2b;color:#e6e9ef;font:18px/1.4 -apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:6px 0}
+h2{font-size:21px;margin-top:0}
+#heure{font-size:44px;font-weight:bold;color:#d6be8c}
+.carte{background:#1b263b;border-radius:16px;padding:14px 16px;margin:10px 0;border-left:8px solid #5b6577}
+.carte.ok{border-color:#6f9c86}
+.carte.non{border-color:#b97a72}
+.etat{font-weight:bold}
+button{min-height:48px;padding:10px 18px;margin:6px 6px 0 0;border:0;border-radius:12px;background:#3f5f85;color:#fff;font-size:18px;font-family:inherit}
+button.discret{background:#38445a}
+input{width:100%;min-height:48px;border-radius:10px;border:1px solid #5b6577;background:#111a2b;color:#fff;font-size:18px;padding:8px}
+.voile{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.7);overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;z-index:5}
+.voile>div{position:relative;max-width:560px;margin:20px auto;background:#1b263b;border-radius:16px;padding:18px}
+.croix{position:absolute;top:8px;right:8px;margin:0;min-width:48px}
+.voile h2{padding-right:60px}
+footer{font-size:15px;color:#aab3c2;margin-top:16px}
+</style>
+</head>
+<body>
+<!-- ===== Contenu des textes, séparé du moteur ===== -->
+<script type="application/json" id="contenu">
+{"version":1,"tests":[
+{"id":"affichage","nom":"1. Affichage"},
+{"id":"reseau","nom":"2. Réseau"},
+{"id":"memoire","nom":"3. Mémoire de la page"},
+{"id":"supabase","nom":"4. Supabase"},
+{"id":"son","nom":"5. Son"}
+]}
+</script>
+<main>
+<h1>Tour de contrôle : test</h1>
+<div id="heure">--:--:--</div>
+<noscript>Activez JavaScript dans Réglages, Safari, Avancé.</noscript>
+<div id="erreur" role="alert"></div>
+<div id="liste" aria-live="polite"></div>
+
+<div class="carte">
+<label for="adresse">Adresse de votre projet Supabase (facultatif, reste sur l’iPad)</label>
+<input id="adresse" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<button id="btSupabase">Tester Supabase</button>
+</div>
+<button id="btSon">Tester le son</button>
+<button id="btOui" class="discret">J’ai entendu</button>
+<button id="btNon" class="discret">Je n’ai rien entendu</button>
+<br>
+<button id="btRefaire" class="discret">Recommencer les tests</button>
+<button id="btInstaller" class="discret">Installer l’appli</button>
+<button id="btApropos" class="discret">À propos</button>
+<button id="btConf" class="discret">Confidentialité</button>
+<footer>Conçu par Tom Rougeaud. Réalisé avec l’aide de Claude Sonnet 5.6.</footer>
+</main>
+
+<!-- ===== Fenêtres ===== -->
+<div class="voile" id="fInstaller" role="dialog" aria-modal="true" aria-labelledby="tInst"><div>
+<button class="croix" data-fermer aria-label="Fermer">✕</button>
+<h2 id="tInst">Installer sur l’écran d’accueil</h2>
+<ol><li>Ouvrez cette page dans Safari.</li><li>Touchez <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Touchez <b>Sur l’écran d’accueil</b>.</li><li>Touchez <b>Ajouter</b>.</li></ol>
+<p>Rien n’est envoyé à un tiers.</p>
+<button data-fermer>Plus tard</button><button id="btJamais" class="discret">Ne plus proposer</button>
+</div></div>
+<div class="voile" id="fApropos" role="dialog" aria-modal="true" aria-labelledby="tAp"><div>
+<button class="croix" data-fermer aria-label="Fermer">✕</button>
+<h2 id="tAp">À propos (version 1)</h2>
+<p>Page d’essai pour un ancien iPad. Elle ne surveille encore rien.</p>
+<p>Limite : pas de mode hors ligne sur iOS 9.</p>
+<p>Licence CC BY-NC 4.0. Auteur : Tom Rougeaud. Aide IA : Claude Sonnet 5.6.</p>
+</div></div>
+<div class="voile" id="fConf" role="dialog" aria-modal="true" aria-labelledby="tCo"><div>
+<button class="croix" data-fermer aria-label="Fermer">✕</button>
+<h2 id="tCo">Confidentialité</h2>
+<p>La page garde sur cet appareil : l’adresse Supabase saisie et votre choix sur l’installation.</p>
+<p>Le test Supabase contacte seulement l’adresse saisie. L’hébergeur GitHub reçoit, comme tout site, l’adresse réseau de l’appareil.</p>
+<p>Ni publicité, ni compteur, ni traceur.</p>
+<button id="btEffacer">Effacer mes données</button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var PREFIXE = "tourControle-v1-";
+  var secours = {}; // mémoire de repli si le stockage est bloqué
+  var contexteSon = null;
+
+  // Raccourci pour trouver un élément
+  function el(id) { return document.getElementById(id); }
+  // Lit une valeur gardée sur l’appareil
+  function lire(cle) { try { return localStorage.getItem(PREFIXE + cle); } catch (e) { return secours[cle] || null; } }
+  // Écrit une valeur ; renvoie false si le stockage est bloqué
+  function ecrire(cle, v) { try { localStorage.setItem(PREFIXE + cle, v); return true; } catch (e) { secours[cle] = v; return false; } }
+  // Affiche le résultat d’un test (bon = true, false ou null pour « en attente »)
+  function resultat(id, bon, texte) {
+    el("c-" + id).className = "carte" + (bon === true ? " ok" : bon === false ? " non" : "");
+    el("e-" + id).textContent = (bon === true ? "✓ " : bon === false ? "✗ " : "… ") + texte;
+  }
+  // Crée une carte par test
+  function creerCartes() {
+    JSON.parse(el("contenu").textContent).tests.forEach(function (t) {
+      var c = document.createElement("div"), n = document.createElement("div"), e = document.createElement("div");
+      c.className = "carte"; c.id = "c-" + t.id; n.textContent = t.nom; e.className = "etat"; e.id = "e-" + t.id;
+      c.appendChild(n); c.appendChild(e); el("liste").appendChild(c);
+    });
+  }
+  // Demande une adresse et transmet le code de réponse (0 = injoignable)
+  function joindre(url, suite) {
+    var x = new XMLHttpRequest(), fini = false;
+    function fin(code) { if (!fini) { fini = true; suite(code); } }
+    try {
+      x.open("GET", url, true); x.timeout = 10000;
+      x.onreadystatechange = function () { if (x.readyState === 4) { fin(x.status); } };
+      x.ontimeout = x.onerror = function () { fin(0); };
+      x.send();
+    } catch (e) { fin(0); }
+  }
+  // Teste l’affichage, le réseau et la mémoire
+  function lancerTests() {
+    resultat("affichage", true, "La page fonctionne. Écran : " + window.innerWidth + " × " + window.innerHeight);
+    resultat("reseau", null, "Test en cours");
+    joindre("ping.txt?t=" + Date.now(), function (code) {
+      resultat("reseau", code === 200, code === 200 ? "Connexion correcte" : "Pas de réponse");
+    });
+    var garde = ecrire("essai", "1");
+    resultat("memoire", garde, garde ? "La page peut mémoriser" : "Mémoire bloquée (navigation privée ?)");
+    resultat("son", null, "Touchez « Tester le son »");
+    if (lire("adresse")) { testerSupabase(); } else { resultat("supabase", null, "Non testé"); }
+  }
+  // Vérifie que l’iPad arrive à joindre Supabase (toute réponse suffit)
+  function testerSupabase() {
+    var a = el("adresse").value.replace(/\s/g, "").replace(/\/+$/, "").toLowerCase();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(a)) { resultat("supabase", false, "Adresse attendue : https://xxxx.supabase.co"); return; }
+    ecrire("adresse", a);
+    resultat("supabase", null, "Test en cours");
+    joindre(a + "/auth/v1/health", function (code) {
+      resultat("supabase", code > 0, code > 0 ? "Supabase répond (code " + code + ")" : "Supabase injoignable depuis cet iPad");
+    });
+  }
+  // Joue deux bips (iOS exige un toucher avant tout son)
+  function bip() {
+    var Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) { resultat("son", false, "Son non pris en charge"); return; }
+    contexteSon = contexteSon || new Audio();
+    [0, 0.35].forEach(function (d) {
+      var o = contexteSon.createOscillator(), g = contexteSon.createGain(), t = contexteSon.currentTime + d;
+      o.frequency.value = 660; g.gain.value = 0.25;
+      o.connect(g); g.connect(contexteSon.destination); o.start(t); o.stop(t + 0.2);
+    });
+    resultat("son", null, "Avez-vous entendu deux bips ?");
+  }
+  // Ouvre une fenêtre et y place le curseur
+  function ouvrir(id) { el(id).style.display = "block"; el(id).querySelector("[data-fermer]").focus(); }
+  // Ferme toutes les fenêtres
+  function fermer() { [].forEach.call(document.querySelectorAll(".voile"), function (v) { v.style.display = "none"; }); }
+  // Met l’horloge à jour (preuve que la page tourne toujours)
+  function horloge() { el("heure").textContent = new Date().toTimeString().slice(0, 8); }
+
+  // Message simple en cas d’erreur imprévue
+  window.onerror = function () { el("erreur").textContent = "Un problème est survenu, recommencez."; };
+
+  creerCartes();
+  el("adresse").value = lire("adresse") || "";
+  horloge(); setInterval(horloge, 1000);
+  lancerTests();
+
+  el("btSupabase").onclick = testerSupabase;
+  el("btSon").onclick = bip;
+  el("btOui").onclick = function () { resultat("son", true, "Son entendu"); };
+  el("btNon").onclick = function () { resultat("son", false, "Aucun son : vérifiez le volume et le mode silencieux"); };
+  el("btRefaire").onclick = lancerTests;
+  el("btInstaller").onclick = function () { ouvrir("fInstaller"); };
+  el("btApropos").onclick = function () { ouvrir("fApropos"); };
+  el("btConf").onclick = function () { ouvrir("fConf"); };
+  el("btJamais").onclick = function () { ecrire("jamais", "1"); fermer(); };
+  el("btEffacer").onclick = function () {
+    if (!window.confirm("Effacer les données de cette page ?")) { return; }
+    try { ["adresse", "essai", "jamais"].forEach(function (c) { localStorage.removeItem(PREFIXE + c); }); } catch (e) { /* stockage bloqué */ }
+    secours = {}; el("adresse").value = ""; fermer(); resultat("supabase", null, "Non testé");
+  };
+  [].forEach.call(document.querySelectorAll("[data-fermer]"), function (b) { b.onclick = fermer; });
+  document.addEventListener("keydown", function (e) { if (e.keyCode === 27) { fermer(); } });
+  // Propose l’installation après un temps d’usage, si elle n’est pas déjà faite
+  setTimeout(function () {
+    if (!window.navigator.standalone && !lire("jamais")) { ouvrir("fInstaller"); }
+  }, 45000);
+}());
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-# Tour de contrôle : page de test (v1)
+# Tour de contrôle (v2)
 
-Page qui vérifie ce qu’un ancien iPad (iOS 9) sait faire : affichage, réseau, son, mémoire.
+Écran de veille pour ancien iPad : surveille que les sites publiés répondent. `test.html` teste l’iPad.
 
 Auteur : Tom Rougeaud. Réalisé avec l’aide de l’IA : Claude Sonnet 5.6.
 Licence : CC BY-NC 4.0.
