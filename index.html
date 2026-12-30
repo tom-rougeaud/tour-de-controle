@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Tour de contrôle (v2, mode « Jarvis »)
+  Tour de contrôle (v3, mode « Jarvis »)
   Auteur : Tom Rougeaud
   Réalisé avec l’aide de l’IA : Claude Sonnet 5.6
   Licence : CC BY-NC 4.0
@@ -24,30 +24,50 @@
 body{margin:0;background:#0d1422;color:#dfe6ef;font:16px/1.35 -apple-system,"Segoe UI",Arial,sans-serif;text-align:center}
 main{max-width:980px;margin:0 auto;padding:10px}
 h1{font-size:15px;letter-spacing:6px;color:#8fb3bd;margin:4px 0;font-weight:normal}
-/* ===== Réacteur central ===== */
-#coeur{position:relative;width:210px;height:210px;margin:6px auto}
-.anneau{position:absolute;border-radius:50%;border:4px solid #4f7f8c;border-top-color:transparent;border-bottom-color:transparent;-webkit-animation:tourne 14s linear infinite;animation:tourne 14s linear infinite}
-#a1{top:0;left:0;right:0;bottom:0}
-#a2{top:14px;left:14px;right:14px;bottom:14px;border-width:2px;border-style:dashed;-webkit-animation-direction:reverse;animation-direction:reverse;-webkit-animation-duration:30s;animation-duration:30s}
-#centre{position:absolute;top:62px;left:0;right:0}
-#heure{font-size:38px;font-weight:bold;color:#d6be8c}
+/* ===== Réacteur central, ondes et états ===== */
+#coeur{position:relative;width:280px;height:280px;margin:6px auto}
+.onde,.halo,.anneau,#disque{position:absolute;border-radius:50%}
+.onde{top:20px;left:20px;right:20px;bottom:20px;border:2px solid #4f7f8c;opacity:0;-webkit-animation:onde 4.5s ease-out infinite;animation:onde 4.5s ease-out infinite}
+.onde.o2{-webkit-animation-delay:1.5s;animation-delay:1.5s}
+.onde.o3{-webkit-animation-delay:3s;animation-delay:3s}
+.anneau{top:34px;left:34px;right:34px;bottom:34px;border:4px solid #4f7f8c;border-top-color:transparent;border-bottom-color:transparent;-webkit-animation:tourne 14s linear infinite;animation:tourne 14s linear infinite}
+.halo{width:170px;height:170px;opacity:0;-webkit-animation:orbite 5s linear infinite;animation:orbite 5s linear infinite}
+.h1{top:20px;left:20px;-webkit-transform-origin:120px 120px;transform-origin:120px 120px}
+.h2{top:90px;left:90px;-webkit-transform-origin:50px 50px;transform-origin:50px 50px;-webkit-animation-duration:7s;animation-duration:7s}
+#disque{top:52px;left:52px;right:52px;bottom:52px;background:#0d1422;padding-top:54px}
+#heure{font-size:42px;font-weight:bold;color:#d6be8c}
 #date{font-size:13px;color:#aab8c8}
-.alerte .anneau{border-color:#b97a72;border-top-color:transparent;border-bottom-color:transparent}
+.reflexion .halo,.reponse .halo,.autorisation .halo{opacity:.75}
+.reflexion .halo{background:-webkit-radial-gradient(circle,rgba(86,130,190,.95),rgba(86,130,190,0) 70%);background:radial-gradient(circle,rgba(86,130,190,.95),rgba(86,130,190,0) 70%)}
+.reponse .halo{background:-webkit-radial-gradient(circle,rgba(111,156,134,.95),rgba(111,156,134,0) 70%);background:radial-gradient(circle,rgba(111,156,134,.95),rgba(111,156,134,0) 70%)}
+.autorisation .halo{background:-webkit-radial-gradient(circle,rgba(190,132,80,.95),rgba(190,132,80,0) 70%);background:radial-gradient(circle,rgba(190,132,80,.95),rgba(190,132,80,0) 70%)}
+.reflexion .anneau,.reflexion .onde{border-color:#5f89b8}
+.reponse .anneau,.reponse .onde{border-color:#6f9c86}
+.autorisation .anneau,.autorisation .onde{border-color:#be8450}
+.alerte .anneau,.alerte .onde{border-color:#b97a72}
+.reflexion .anneau,.autorisation .anneau{border-top-color:transparent;border-bottom-color:transparent;-webkit-animation-duration:3s;animation-duration:3s}
+.reponse .anneau,.alerte .anneau{border-top-color:transparent;border-bottom-color:transparent}
+.autorisation #coeur{-webkit-animation:clignote 1.2s ease-in-out infinite;animation:clignote 1.2s ease-in-out infinite}
 .alerte #message{color:#e3aaa2}
 @-webkit-keyframes tourne{to{-webkit-transform:rotate(360deg)}}
 @keyframes tourne{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.anneau{-webkit-animation:none;animation:none}}
+@-webkit-keyframes orbite{to{-webkit-transform:rotate(360deg)}}
+@keyframes orbite{to{transform:rotate(360deg)}}
+@-webkit-keyframes onde{0%{-webkit-transform:scale(.8);opacity:.8}100%{-webkit-transform:scale(1.14);opacity:0}}
+@keyframes onde{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.14);opacity:0}}
+@-webkit-keyframes clignote{50%{opacity:.45}}
+@keyframes clignote{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{-webkit-animation:none!important;animation:none!important}}
 #message{font-size:20px;min-height:54px;margin:4px 0}
 #compte{font-size:13px;color:#aab8c8}
-/* ===== Tuiles des applis ===== */
-#grille{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -3px}
-.tuile{width:-webkit-calc(16.66% - 6px);width:calc(16.66% - 6px);margin:3px;min-height:52px;padding:4px;border:0;border-radius:10px;border-bottom:4px solid #5b6577;background:#172236;color:#dfe6ef;font:13px -apple-system,Arial,sans-serif;overflow:hidden}
-.tuile span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tuile.ok{border-color:#6f9c86}
-.tuile.ko{border-color:#c4877d;background:#43272b}
-.tuile.absent{border-color:#b39a63}
-.tuile.veille{opacity:.45}
-@media (max-width:600px){.tuile{width:-webkit-calc(33.33% - 6px);width:calc(33.33% - 6px)}}
+/* ===== Statistiques, raccourcis, choses à faire ===== */
+#synthese{display:none;max-width:560px;margin:6px auto;padding:12px;border-radius:14px;background:#172236}
+#stats{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -3px}
+.stat{width:-webkit-calc(33.33% - 6px);width:calc(33.33% - 6px);margin:3px;padding:8px 4px;border-radius:12px;background:#172236}
+.stat b{display:block;font-size:26px;color:#d6be8c;word-wrap:break-word}
+h2.titre{font-size:13px;letter-spacing:4px;color:#8fb3bd;font-weight:normal;margin:10px 0 2px}
+a.bt{display:inline-block;text-decoration:none;line-height:30px}
+#saisie{width:100%;max-width:420px;min-height:46px;border-radius:10px;border:1px solid #5b6577;background:#111a2b;color:#fff;font-size:16px;padding:8px}
 /* ===== Boutons et fenêtres ===== */
 .bt{min-height:46px;padding:8px 14px;margin:3px;border:0;border-radius:12px;background:#38445a;color:#fff;font:16px -apple-system,Arial,sans-serif}
 .bt.fort{background:#3f6a78}
@@ -65,13 +85,19 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
 </script>
 <main id="tour">
 <h1>TOUR DE CONTRÔLE</h1>
-<div id="coeur"><div class="anneau" id="a1"></div><div class="anneau" id="a2"></div><div id="centre"><div id="heure">--:--</div><div id="date"></div></div></div>
+<div id="coeur"><div class="onde"></div><div class="onde o2"></div><div class="onde o3"></div><div class="halo h1"></div><div class="halo h2"></div><div class="anneau"></div><div id="disque"><div id="heure">--:--</div><div id="date"></div></div></div>
 <div id="message" role="status" aria-live="polite">Initialisation des systèmes…</div>
+<div id="synthese" aria-live="polite"></div>
 <div id="compte"></div>
 <button class="bt fort" id="btVoix">Activer la voix</button>
 <button class="bt" id="btVerif">Vérifier maintenant</button>
-<div id="grille"></div>
-<div id="compte2">Touchez une tuile pour la mettre en veille ou la réveiller.</div>
+<button class="bt" id="btDemo">Démo des états Claude</button>
+<div id="stats"></div>
+<h2 class="titre">RACCOURCIS</h2>
+<a class="bt" href="/casier/">Casier</a><a class="bt" href="/evaluation/">Évaluations</a><a class="bt" href="/tradmaths/">TradMaths</a><a class="bt" href="/mlds/">MLDS</a>
+<h2 class="titre">À FAIRE</h2>
+<input id="saisie" placeholder="Nouvelle tâche, puis Entrée" autocomplete="off" maxlength="80">
+<div id="taches"></div>
 <button class="bt" id="btInstaller">Installer l’appli</button>
 <button class="bt" id="btApropos">À propos</button>
 <button class="bt" id="btConf">Confidentialité</button>
@@ -87,16 +113,16 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
 </div></div>
 <div class="voile" id="fApropos" role="dialog" aria-modal="true" aria-labelledby="tAp"><div>
 <button class="bt croix" data-fermer aria-label="Fermer">✕</button>
-<h2 id="tAp">À propos (version 2)</h2>
+<h2 id="tAp">À propos (version 3)</h2>
 <p>La page vérifie toutes les 5 minutes que chaque site répond. Elle ne vérifie pas que ses boutons fonctionnent.</p>
-<p>Vert : en ligne. Ambre : page d’accueil introuvable. Rouge : en panne après avoir fonctionné.</p>
+<p>Couleurs prévues pour Claude : bleu (réfléchit), orange (autorisation), vert (réponse). Le lien avec Claude n’est pas encore fait.</p>
 <p><a href="test.html" style="color:#9cc3cc">Page de test de l’iPad</a></p>
 <p>Licence CC BY-NC 4.0. Auteur : Tom Rougeaud. Aide IA : Claude Sonnet 5.6.</p>
 </div></div>
 <div class="voile" id="fConf" role="dialog" aria-modal="true" aria-labelledby="tCo"><div>
 <button class="bt croix" data-fermer aria-label="Fermer">✕</button>
 <h2 id="tCo">Confidentialité</h2>
-<p>La page garde sur cet appareil : la liste des sites, les tuiles en veille et votre choix sur l’installation.</p>
+<p>La page garde sur cet appareil : la liste des sites, les tâches saisies et votre choix sur l’installation.</p>
 <p>Elle contacte GitHub (hébergeur) pour lire la liste publique des projets et tester les sites. GitHub reçoit l’adresse réseau de l’appareil.</p>
 <p>Ni publicité, ni compteur, ni traceur.</p>
 <button class="bt" id="btEffacer">Effacer mes données</button>
@@ -107,7 +133,7 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   "use strict";
   var PREFIXE = "tourControle-v2-", DELAI = 5 * 60 * 1000;
   var contenu = JSON.parse(document.getElementById("contenu").textContent);
-  var secours = {}, etats = {}, dejaOk = {}, veille = {};
+  var secours = {}, etats = {}, dejaOk = {}, taches = [], stats = {}, demo = 0;
   var voix = false, contexteSon = null, enCours = false;
 
   // Raccourci pour trouver un élément
@@ -133,26 +159,24 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
       var noms = [];
       if (code === 200) {
         try {
-          JSON.parse(texte).forEach(function (r) {
+          var tous = JSON.parse(texte), recent = "", date = "";
+          stats = { depots: tous.length, semaine: 0, dernier: "" };
+          tous.forEach(function (r) {
+            if (Date.now() - Date.parse(r.pushed_at) < 7 * 864e5) { stats.semaine += 1; }
+            if (r.name !== "tour-de-controle" && r.pushed_at > date) { date = r.pushed_at; recent = r.name; }
             if (r.has_pages && r.name !== "tour-de-controle" && /^[\w.-]+$/.test(r.name)) { noms.push(r.name); }
           });
         } catch (e) { noms = []; }
       }
-      if (noms.length) { noms.sort(); ecrire("liste", noms); }
+      if (noms.length) { stats.dernier = recent; ecrire("liste", noms); ecrire("stats", stats); }
       suite(noms.length ? noms : (lire("liste") || contenu.secours));
     });
   }
-  // Dessine ou met à jour la tuile d’un site
-  function tuile(nom) {
-    var t = el("t-" + nom), libelle;
-    if (!t) {
-      t = document.createElement("button"); t.id = "t-" + nom; libelle = document.createElement("span"); t.appendChild(libelle);
-      t.onclick = function () { veille[nom] = !veille[nom]; ecrire("veille", veille); tuile(nom); bilan([]); };
-      el("grille").appendChild(t);
-    }
-    var etat = etats[nom] || "";
-    t.className = "tuile " + etat + (veille[nom] ? " veille" : "");
-    t.firstChild.textContent = (veille[nom] ? "⏸ " : etat === "ok" ? "✓ " : etat === "ko" ? "✗ " : etat === "absent" ? "? " : "… ") + nom;
+  // Affiche une case de statistique
+  function caseStat(valeur, libelle) {
+    var d = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span");
+    d.className = "stat"; b.textContent = valeur; t.textContent = libelle;
+    d.appendChild(b); d.appendChild(t); el("stats").appendChild(d);
   }
   // Vérifie tous les sites, quatre à la fois
   function verifier() {
@@ -160,31 +184,25 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
     enCours = true; el("message").textContent = "Analyse en cours…";
     listeSites(function (noms) {
       var reste = noms.slice(), attente = noms.length, nouvelles = [];
-      el("grille").textContent = "";
-      noms.forEach(tuile);
-      function suivant() {
+            function suivant() {
         var nom = reste.shift();
         if (!nom) { return; }
         joindre("/" + nom + "/?t=" + Date.now(), "HEAD", function (code) {
           var avant = etats[nom];
           etats[nom] = code >= 200 && code < 400 ? "ok" : (code === 404 && !dejaOk[nom] ? "absent" : "ko");
           if (etats[nom] === "ok") { dejaOk[nom] = true; }
-          if (etats[nom] === "ko" && avant !== "ko" && !veille[nom]) { nouvelles.push(nom); }
-          tuile(nom);
+          if (etats[nom] === "ko" && avant !== "ko") { nouvelles.push(nom); }
           attente -= 1;
-          if (attente === 0) { enCours = false; ecrire("dejaOk", dejaOk); bilan(nouvelles); } else { suivant(); }
+          if (attente === 0) { enCours = false; ecrire("dejaOk", dejaOk); bilan(noms, nouvelles); } else { suivant(); }
         });
       }
       suivant(); suivant(); suivant(); suivant();
     });
   }
   // Résume la situation, à l’écran, en son et à la voix
-  function bilan(nouvelles) {
-    var total = 0, ok = 0, pannes = [], absents = 0, phrase;
-    [].forEach.call(el("grille").children, function (t) {
-      var nom = t.id.slice(2);
-      if (veille[nom]) { return; }
-      total += 1;
+  function bilan(noms, nouvelles) {
+    var total = noms.length, ok = 0, pannes = [], absents = 0, phrase;
+    noms.forEach(function (nom) {
       if (etats[nom] === "ok") { ok += 1; }
       if (etats[nom] === "ko") { pannes.push(nom); }
       if (etats[nom] === "absent") { absents += 1; }
@@ -194,8 +212,11 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
     else if (absents) { phrase = ok + " applis en ligne. " + absents + " sans page d’accueil."; }
     else { phrase = "Tous les systèmes sont opérationnels."; }
     el("message").textContent = phrase;
-    el("tour").className = pannes.length ? "alerte" : "";
-    el("compte").textContent = ok + " / " + total + " en ligne. Dernière analyse : " + new Date().toTimeString().slice(0, 5);
+    if (!demo) { el("tour").className = pannes.length ? "alerte" : ""; }
+    el("stats").textContent = "";
+    caseStat(total, "sites publiés"); caseStat(ok, "en ligne"); caseStat(pannes.length, "en panne");
+    caseStat(stats.depots || "–", "dépôts publics"); caseStat("semaine" in stats ? stats.semaine : "–", "modifiés en 7 jours"); caseStat(stats.dernier || "–", "dernier modifié");
+    el("compte").textContent = "Dernière analyse : " + new Date().toTimeString().slice(0, 5);
     if (nouvelles.length) { bips(); parler(phrase); }
   }
   // Fait parler l’iPad (seulement après le bouton « Activer la voix »)
@@ -223,6 +244,24 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
       parler((new Date().getHours() < 18 ? "Bonjour. " : "Bonsoir. ") + el("message").textContent);
     } else if (window.speechSynthesis) { window.speechSynthesis.cancel(); }
   }
+  // Montre à quoi ressembleront les états de Claude (exemples, pas de vraies données)
+  function demonstration() {
+    var cas = [["", ""], ["reflexion", "⟳ Claude réfléchit. Conversation : « Exemple »"], ["autorisation", "⚠ Claude attend votre autorisation. Conversation : « Exemple »"], ["reponse", "✓ Réponse prête. Synthèse (exemple) : la page est publiée, à tester sur l’iPad."]];
+    demo = (demo + 1) % cas.length;
+    el("tour").className = cas[demo][0];
+    el("synthese").style.display = demo ? "block" : "none";
+    el("synthese").textContent = cas[demo][1];
+  }
+  // Affiche les choses à faire ; toucher une tâche la retire
+  function afficherTaches() {
+    el("taches").textContent = "";
+    taches.forEach(function (texte, i) {
+      var b = document.createElement("button");
+      b.className = "bt"; b.textContent = "○ " + texte;
+      b.onclick = function () { taches.splice(i, 1); ecrire("taches", taches); afficherTaches(); };
+      el("taches").appendChild(b);
+    });
+  }
   // Horloge et date
   function horloge() {
     var d = new Date();
@@ -233,7 +272,13 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   function ouvrir(id) { el(id).style.display = "block"; el(id).querySelector("[data-fermer]").focus(); }
   function fermer() { [].forEach.call(document.querySelectorAll(".voile"), function (v) { v.style.display = "none"; }); }
 
-  veille = lire("veille") || {}; dejaOk = lire("dejaOk") || {};
+  taches = lire("taches") || []; dejaOk = lire("dejaOk") || {}; stats = lire("stats") || {};
+  afficherTaches();
+  el("btDemo").onclick = demonstration;
+  el("saisie").onkeydown = function (e) {
+    var t = el("saisie").value.trim();
+    if (e.keyCode === 13 && t) { taches.push(t); el("saisie").value = ""; ecrire("taches", taches); afficherTaches(); }
+  };
   horloge(); setInterval(horloge, 5000);
   verifier(); setInterval(verifier, DELAI);
   el("btVoix").onclick = basculerVoix;
@@ -244,8 +289,8 @@ footer{font-size:13px;color:#8d99ab;margin-top:8px}
   el("btJamais").onclick = function () { ecrire("jamais", true); fermer(); };
   el("btEffacer").onclick = function () {
     if (!window.confirm("Effacer les données de cette page ?")) { return; }
-    try { ["liste", "veille", "dejaOk", "jamais"].forEach(function (c) { localStorage.removeItem(PREFIXE + c); }); } catch (e) { /* stockage bloqué */ }
-    secours = {}; veille = {}; dejaOk = {}; etats = {}; fermer(); verifier();
+    try { ["liste", "stats", "taches", "dejaOk", "jamais"].forEach(function (c) { localStorage.removeItem(PREFIXE + c); }); } catch (e) { /* stockage bloqué */ }
+    secours = {}; taches = []; stats = {}; dejaOk = {}; etats = {}; afficherTaches(); fermer(); verifier();
   };
   [].forEach.call(document.querySelectorAll("[data-fermer]"), function (b) { b.onclick = fermer; });
   document.addEventListener("keydown", function (e) { if (e.keyCode === 27) { fermer(); } });

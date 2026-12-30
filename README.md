@@ -1,4 +1,4 @@
-# Tour de contrôle (v2)
+# Tour de contrôle (v3)
 
 Écran de veille pour ancien iPad : surveille que les sites publiés répondent. `test.html` teste l’iPad.
 
